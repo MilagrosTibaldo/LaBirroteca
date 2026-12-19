@@ -1,0 +1,20 @@
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Backend (Maven / Java)
+backend/target/
+*.log
+*.class
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# IDEs y SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
