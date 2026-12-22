@@ -13,7 +13,7 @@ export default function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to="/admin/pedidos" replace />;
+    return <Navigate to="/admin/catalogo" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -22,7 +22,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      navigate('/admin/pedidos', { replace: true });
+      navigate('/admin/catalogo', { replace: true });
     } catch (err) {
       setError(err.message || 'Credenciales inválidas.');
     } finally {

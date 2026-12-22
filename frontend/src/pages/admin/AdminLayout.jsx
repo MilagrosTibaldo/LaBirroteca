@@ -10,9 +10,9 @@ import {
 import { useAuth } from '../../context/AuthContext';
 
 const navItems = [
-  { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },
-  { to: '/admin/pos', label: 'Venta Mostrador', icon: ShoppingCart },
   { to: '/admin/catalogo', label: 'Catálogo y Stock', icon: Package },
+  { to: '/admin/pedidos', label: 'Pedidos', icon: ClipboardList },
+  { to: '/admin/pos', label: 'Venta Local', icon: ShoppingCart },
 ];
 
 export default function AdminLayout() {

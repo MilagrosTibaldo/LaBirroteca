@@ -22,10 +22,10 @@ export default function App() {
 
             {/* Panel administrativo protegido con JWT */}
             <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<Navigate to="/admin/pedidos" replace />} />
+              <Route index element={<Navigate to="/admin/catalogo" replace />} />
+              <Route path="catalogo" element={<AdminCatalogPage />} />
               <Route path="pedidos" element={<AdminOrdersPage />} />
               <Route path="pos" element={<AdminPosPage />} />
-              <Route path="catalogo" element={<AdminCatalogPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

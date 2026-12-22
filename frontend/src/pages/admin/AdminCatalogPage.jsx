@@ -29,9 +29,10 @@ export default function AdminCatalogPage() {
   const [feedback, setFeedback] = useState({ type: '', text: '' });
   const [stockDrafts, setStockDrafts] = useState({});
 
-  // Crear categoría
+  // Gestionar categorías (crear y editar nombre / activa)
   const [showCatForm, setShowCatForm] = useState(false);
   const [catForm, setCatForm] = useState({ nombre: '', slug: '', activa: true });
+  const [catDrafts, setCatDrafts] = useState({});
 
   // Crear producto (con presentaciones y precios iniciales)
   const [showProdForm, setShowProdForm] = useState(false);
@@ -94,6 +95,11 @@ export default function AdminCatalogPage() {
         }),
       ]);
       setCategorias(cats);
+      const nextCatDrafts = {};
+      (cats || []).forEach((c) => {
+        nextCatDrafts[c.id] = { nombre: c.nombre, activa: Boolean(c.activa) };
+      });
+      setCatDrafts(nextCatDrafts);
       const list = prods.content || [];
       setProductos(list);
       const drafts = {};
@@ -160,11 +166,30 @@ export default function AdminCatalogPage() {
     try {
       await adminApi.crearCategoria(catForm);
       setCatForm({ nombre: '', slug: '', activa: true });
-      setShowCatForm(false);
       setFeedback({ type: 'ok', text: 'Categoría creada correctamente.' });
       await loadData();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Error al crear categoría.' });
+    }
+  };
+
+  const handleUpdateCategoria = async (catId) => {
+    const draft = catDrafts[catId];
+    if (!draft || !draft.nombre.trim()) return;
+    setFeedback({ type: '', text: '' });
+    try {
+      await adminApi.actualizarCategoria(catId, {
+        nombre: draft.nombre.trim(),
+        slug: '',
+        activa: draft.activa,
+      });
+      setFeedback({
+        type: 'ok',
+        text: `Categoría actualizada a "${draft.nombre.trim()}" (caché pública invalidada).`,
+      });
+      await loadData();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message || 'Error al actualizar categoría.' });
     }
   };
 
@@ -371,9 +396,9 @@ export default function AdminCatalogPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-stone-900">Catálogo y Stock Unificado</h1>
+          <h1 className="text-2xl font-extrabold text-stone-900">Catálogo y Stock</h1>
           <p className="text-sm text-stone-500">
-            Editá stock, productos y precios de cada presentación. Los cambios invalidan la caché pública al instante.
+            Editá stock, productos y precios de cada presentación.
           </p>
         </div>
 
@@ -384,7 +409,7 @@ export default function AdminCatalogPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
           >
             <FolderPlus className="h-4 w-4" />
-            Nueva categoría
+            Categorías
           </button>
           <button
             type="button"
@@ -409,34 +434,94 @@ export default function AdminCatalogPage() {
         </div>
       )}
 
-      {/* Form Nueva Categoría */}
+      {/* Panel Gestionar Categorías (crear y renombrar) */}
       {showCatForm && (
-        <form
-          onSubmit={handleCreateCategoria}
-          className="grid grid-cols-1 gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4 sm:grid-cols-3"
-        >
-          <input
-            type="text"
-            required
-            placeholder="Nombre (ej. Cervezas)"
-            value={catForm.nombre}
-            onChange={(e) => setCatForm((f) => ({ ...f, nombre: e.target.value }))}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            placeholder="Slug opcional (ej. cervezas)"
-            value={catForm.slug}
-            onChange={(e) => setCatForm((f) => ({ ...f, slug: e.target.value }))}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-stone-800"
+        <div className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-stone-700">
+              Gestionar categorías
+            </h2>
+            <button
+              type="button"
+              onClick={() => setShowCatForm(false)}
+              className="rounded-lg p-1 text-stone-500 hover:bg-amber-100 hover:text-stone-800"
+              aria-label="Cerrar panel de categorías"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <form
+            onSubmit={handleCreateCategoria}
+            className="flex flex-col gap-2 sm:flex-row"
           >
-            Guardar categoría
-          </button>
-        </form>
+            <input
+              type="text"
+              required
+              placeholder="Nueva categoría (ej. Energizantes)"
+              value={catForm.nombre}
+              onChange={(e) => setCatForm((f) => ({ ...f, nombre: e.target.value }))}
+              className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-stone-800"
+            >
+              <Plus className="h-4 w-4" />
+              Crear categoría
+            </button>
+          </form>
+
+          {categorias.length > 0 && (
+            <div className="divide-y divide-amber-200/70 rounded-xl border border-amber-200/80 bg-white">
+              {categorias.map((cat) => {
+                const draft = catDrafts[cat.id] || {
+                  nombre: cat.nombre,
+                  activa: Boolean(cat.activa),
+                };
+                return (
+                  <div
+                    key={cat.id}
+                    className="flex flex-wrap items-center gap-2 px-3 py-2"
+                  >
+                    <input
+                      type="text"
+                      value={draft.nombre}
+                      onChange={(e) =>
+                        setCatDrafts((prev) => ({
+                          ...prev,
+                          [cat.id]: { ...draft, nombre: e.target.value },
+                        }))
+                      }
+                      className="min-w-[180px] flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-stone-900"
+                    />
+                    <label className="flex items-center gap-1.5 text-xs text-stone-600">
+                      <input
+                        type="checkbox"
+                        checked={draft.activa}
+                        onChange={(e) =>
+                          setCatDrafts((prev) => ({
+                            ...prev,
+                            [cat.id]: { ...draft, activa: e.target.checked },
+                          }))
+                        }
+                      />
+                      Activa
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateCategoria(cat.id)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-stone-950 hover:bg-amber-400"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      Guardar
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       )}
 
       {/* Form Nuevo Producto */}
@@ -668,14 +753,14 @@ export default function AdminCatalogPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-white">
                     {prod.imagenUrl ? (
                       <img
                         src={prod.imagenUrl}
                         alt={prod.nombre}
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain p-1"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-stone-400">

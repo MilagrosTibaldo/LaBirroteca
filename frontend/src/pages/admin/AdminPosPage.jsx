@@ -130,7 +130,7 @@ export default function AdminPosPage() {
       <section className="space-y-4 lg:col-span-7 xl:col-span-8">
         <div>
           <h1 className="text-2xl font-extrabold text-stone-900">
-            Venta Rápida de Mostrador (POS)
+            Venta en el Local
           </h1>
           <p className="text-sm text-stone-500">
             Se guarda directamente como <strong>ENTREGADO</strong> y descuenta stock en el acto.
@@ -193,14 +193,14 @@ export default function AdminPosPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-white">
                       {prod.imagenUrl ? (
                         <img
                           src={prod.imagenUrl}
                           alt={prod.nombre}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain p-1"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-stone-400">

@@ -24,15 +24,15 @@ export default function ProductCard({ producto, onAddToCart }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:border-amber-300 hover:shadow-md">
-      {/* Imagen WebP con lazy loading */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
+      {/* Imagen WebP con lazy loading sin recortes */}
+      <div className="relative h-56 w-full overflow-hidden border-b border-stone-100 bg-white">
         {producto.imagenUrl ? (
           <img
             src={producto.imagenUrl}
             alt={`${producto.nombre} - ${producto.marca}`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain p-3 transition duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-stone-400">
